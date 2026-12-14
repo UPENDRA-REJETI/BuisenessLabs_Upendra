@@ -1,0 +1,43 @@
+# One command:  docker compose up --build
+#   Knowledge Brain  http://localhost:8000   (chat, expert queue, freshness, /docs)
+#   Inbox Agent      http://localhost:8100
+#   Scope Builder    http://localhost:8200
+services:
+  brain:
+    build: { context: ., dockerfile: task1_knowledge_brain/Dockerfile }
+    env_file: .env
+    environment:
+      BRAIN_DB_PATH: /data/brain.db
+    ports: ["8000:8000"]
+    volumes: ["brain-data:/data", "fastembed-cache:/models"]
+    restart: unless-stopped
+
+  inbox:
+    build: { context: ., dockerfile: task2_inbox_agent/Dockerfile }
+    env_file: .env
+    environment:
+      BRAIN_URL: http://brain:8000
+      INBOX_DB_PATH: /data/inbox.db
+    ports: ["8100:8100"]
+    volumes: ["inbox-data:/data"]
+    depends_on:
+      brain: { condition: service_healthy }
+    restart: unless-stopped
+
+  scope:
+    build: { context: ., dockerfile: task3_meeting_scope/Dockerfile }
+    env_file: .env
+    environment:
+      BRAIN_URL: http://brain:8000
+      SCOPE_DB_PATH: /data/scope.db
+    ports: ["8200:8200"]
+    volumes: ["scope-data:/data"]
+    depends_on:
+      brain: { condition: service_healthy }
+    restart: unless-stopped
+
+volumes:
+  brain-data:
+  inbox-data:
+  scope-data:
+  fastembed-cache:

@@ -1,0 +1,13 @@
+.env
+**/data/*.db
+**/data/*.db-*
+**/data/reports/
+**/evals/results/*.csv
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+node_modules/
+task2_inbox_agent/dist/
+task2_inbox_agent/public/js/
